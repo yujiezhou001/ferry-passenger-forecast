@@ -1,8 +1,64 @@
 # Ferry Passenger Forecast
 
-Forecasts how many passengers each NYC Ferry route will carry tomorrow, for the morning, midday and evening shifts, so managers can put staff where the crowds will be.
+Forecasts how many passengers each NYC Ferry route will carry tomorrow, for the morning, midday and evening shifts, so managers can put more staff where the crowds will be.
 
 The forecast combines recent ridership, the weather forecast for the next day and the calendar.
+
+## The problem
+
+A ferry operator has to decide how many people work each route before the day starts. Too few means long lines and slow boarding. Too many means paying people to wait.
+
+The usual way to plan is to look at recent weeks, but ferry crowds change quickly with the weather and the calendar. Here is the Rockaway route, midday shift, on two Sundays one week apart:
+
+| | August 18, 2024 | August 25, 2024 |
+|---|---|---|
+| Forecast high | 80°F | 84°F |
+| Chance of rain | 49% | 4% |
+| Average of the last 4 Sundays | 2,830 | 2,064 |
+| **Actual passengers** | **927** | **3,795** |
+
+Planning from the average would have meant far too many staff on the first Sunday and far too few on the second. The rain forecast, issued the day before, already told the two days apart.
+
+## What the project predicts
+
+**How many passengers will board on one route, during one shift, tomorrow.** This is a regression problem, because the answer is a number.
+
+| Shift | Hours |
+|---|---|
+| Morning | Before 11:00 |
+| Midday | 11:00 to 15:59 |
+| Evening | From 16:00 |
+
+The forecast is made around noon, so it only uses what is known by then:
+
+- passenger counts up to yesterday
+- the weather forecast for tomorrow, issued this morning
+- the calendar: weekday, holidays and school breaks
+
+## How it would be used
+
+Around noon each day, an operations manager asks for tomorrow's forecast for every route and shift and compares it with a usual day:
+
+| Forecast | Action |
+|---|---|
+| Much busier than usual | Call in extra staff, or move people from a quieter route |
+| About the same | Keep the plan |
+| Much quieter than usual | Offer time off, or plan training and maintenance |
+
+The model predicts passengers, not staff. The manager turns passengers into staff using the operator's own rule, such as one person per so many passengers.
+
+## How success is measured
+
+The main score is the mean absolute error: on average, how many passengers the forecast is off by.
+
+A model is only worth using if it beats what a manager could do without one. It is compared with simple guesses, including the average of the last 4 same weekdays and that same average adjusted for weather and holidays. All scores come from dates later than the ones used for training.
+
+## Limits
+
+- The data counts people who boarded, not people left behind when a boat was full.
+- There is no staffing data, so the project cannot say how many people were working.
+- The forecast covers the next day only, because it depends on the weather forecast.
+- The public data is updated every quarter. Daily use would need the operator's own daily counts.
 
 ## Setup
 
