@@ -14,20 +14,20 @@ The usual way to plan is to look at recent weeks, but ferry crowds change quickl
 |---|---|---|
 | Forecast high | 80°F | 84°F |
 | Chance of rain | 49% | 4% |
-| Average of the last 4 Sundays | 2,830 | 2,064 |
-| **Actual passengers** | **927** | **3,795** |
+| Average of the last 4 Sundays | 3,498 | 2,580 |
+| **Actual passengers** | **1,226** | **4,633** |
 
 Planning from the average would have meant far too many staff on the first Sunday and far too few on the second. The rain forecast, issued the day before, already told the two days apart.
 
 ## What the project predicts
 
-**How many passengers will board on one route, during one shift, tomorrow.** This is a regression problem, because the answer is a number.
+**How many passengers will board on one route, during one shift, tomorrow, if the route runs.** This is a regression problem, because the answer is a number.
 
 | Shift | Hours |
 |---|---|
 | Morning | Before 11:00 |
-| Midday | 11:00 to 15:59 |
-| Evening | From 16:00 |
+| Midday | 11:00 to 16:59 |
+| Evening | From 17:00 |
 
 The forecast is made around noon, so it only uses what is known by then:
 
@@ -84,3 +84,16 @@ To download the data again:
 ```bash
 uv run python get_data.py
 ```
+
+### Cleaning
+
+The steps are in [`notebook.ipynb`](notebook.ipynb):
+
+- Removed rows with no hour, passenger count or direction. They hold 0.01% of all passengers.
+- Gave each landing one name, such as `Dumbo` instead of four spellings.
+- Combined the Rockaway and Soundview routes for the whole period, because the operator merged them in December 2025.
+- Left out two seasonal routes, which carry 1% of all passengers.
+- Added up hours and stops into one row per day, route and shift. Boats run about 18 hours a day, so each shift is 6 hours.
+- Removed 71 shifts when no boats ran, for example because of snow or ice.
+
+The result is 30,927 shifts on five routes: Astoria, East River, Rockaway-Soundview, South Brooklyn and St. George.

@@ -49,7 +49,7 @@ The source does not explain the route codes. These names were matched from the s
 - 145 rows have a direction of `(blank)` or `Assist`, and some of them hold unusually large counts.
 - 17 rows have no hour and 33 have no boardings.
 - More than a quarter of the rows have zero boardings.
-- There are no records for February 1, 2021 or for January 29 to February 10, 2026.
+- There are no records for February 1, 2021 or for January 29 to February 10, 2026. In 2026 the [service was stopped because of ice](https://www.cbsnews.com/newyork/news/nyc-ferry-service-suspension-ice-rivers).
 
 ## Weather forecasts
 
