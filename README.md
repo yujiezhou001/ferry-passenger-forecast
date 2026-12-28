@@ -87,7 +87,9 @@ uv run python get_data.py
 
 ### Cleaning
 
-The steps are in [`notebook.ipynb`](notebook.ipynb):
+The steps are in [`notebook.ipynb`](notebook.ipynb).
+
+**Ferry data**
 
 - Removed rows with no hour, passenger count or direction. They hold 0.01% of all passengers.
 - Gave each landing one name, such as `Dumbo` instead of four spellings.
@@ -97,3 +99,10 @@ The steps are in [`notebook.ipynb`](notebook.ipynb):
 - Removed 71 shifts when no boats ran, for example because of snow or ice.
 
 The result is 30,927 shifts on five routes: Astoria, East River, Rockaway-Soundview, South Brooklyn and St. George.
+
+**Weather data**
+
+- Turned the cloud codes into numbers from 0 (clear) to 4 (overcast).
+- Gave each shift the weather of its own hours, because rain in the evening should not change the morning forecast.
+
+The result is one row per day and shift, with the temperature, dew point, clouds, wind, and the chance and amount of rain. Two days have no forecast and will be left out.

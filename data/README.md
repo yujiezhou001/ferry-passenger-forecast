@@ -5,7 +5,7 @@ The project joins two public sources. Both files cover January 1, 2021 to Octobe
 | File | What one row is | Rows |
 |---|---|---|
 | `ferry_boardings.csv.gz` | People who boarded at one stop, on one route, in one direction, during one hour | 2,055,088 |
-| `weather_forecasts.csv` | The forecast for one moment of the day, issued the day before | 17,024 |
+| `weather_forecasts.csv` | The forecast for one moment of the day, issued the day before | 19,152 |
 
 The ferry file is compressed because it is larger than GitHub's 100 MB limit otherwise. pandas opens it directly with `pd.read_csv`.
 
@@ -60,7 +60,7 @@ A real forecast of tomorrow's passengers can only use what is known today. For t
 | Column | Type | Meaning |
 |---|---|---|
 | `date` | date | Day the forecast is about |
-| `hour` | number | Hour of that day in New York time |
+| `hour` | number | Hours after midnight in New York time. 25 and 26 mean 1 and 2 AM the next night |
 | `runtime` | date and time | When the forecast run started, in UTC |
 | `ftime` | date and time | Moment the forecast is about, in UTC |
 | `tmp` | number | Temperature in °F |
@@ -72,5 +72,5 @@ A real forecast of tomorrow's passengers can only use what is known today. For t
 
 ### Known issues
 
-- `p06` and `q06` are given every 6 hours, so half of their values are empty.
+- `p06` and `q06` are given every 6 hours and the other columns every 3 hours, so 44% of their values are empty.
 - There is no forecast for January 1, 2021 or May 30, 2025.
