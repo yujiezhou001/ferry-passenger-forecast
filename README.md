@@ -121,3 +121,16 @@ Each row is one shift on one route. Next to the number of passengers, it has 46 
 The newest complete day at noon is two days before the day we predict, so no column uses anything later than that, except the weather forecast and the calendar.
 
 The table has 30,795 rows. Missing history, such as last year's passengers in 2021, is filled with "same as usual".
+
+## What drives the crowds
+
+The charts are in section 4 of [`notebook.ipynb`](notebook.ipynb). The main findings:
+
+- **Season:** summers are about three times as busy as winters.
+- **Day and hour:** weekdays have two rush hours, weekends one long afternoon.
+- **Weather:** when it is at least 15 °F warmer than in recent weeks, shifts carry about 50% more passengers than usual. When rain or snow is almost certain, they carry about half.
+- **Holidays:** Memorial Day and Labor Day are over 70% busier than usual, Thanksgiving is almost 70% quieter.
+
+![Passengers per hour on weekdays and weekends](images/hours.png)
+
+![Passengers compared with usual, by temperature and chance of rain](images/weather.png)
