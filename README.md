@@ -105,4 +105,19 @@ The result is 30,927 shifts on five routes: Astoria, East River, Rockaway-Soundv
 - Turned the cloud codes into numbers from 0 (clear) to 4 (overcast).
 - Gave each shift the weather of its own hours, because rain in the evening should not change the morning forecast.
 
-The result is one row per day and shift, with the temperature, dew point, clouds, wind, and the chance and amount of rain. Two days have no forecast and will be left out.
+The result is one row per day and shift, with the temperature, dew point, clouds, wind, and the chance and amount of rain. Two days have no forecast and are left out.
+
+### The full table
+
+Each row is one shift on one route. Next to the number of passengers, it has 46 columns with what is known at noon the day before:
+
+| Group | Columns | Examples |
+|---|---|---|
+| Route and shift | 2 | East River, midday |
+| Calendar | 9 | Weekday, day of the year, days to the next holiday, school break |
+| Weather | 21 | Temperature, chance of rain, how much warmer or wetter than in recent weeks |
+| Recent ridership | 14 | Average of the last 4 same weekdays, last week, last year, how busy the last days were |
+
+The newest complete day at noon is two days before the day we predict, so no column uses anything later than that, except the weather forecast and the calendar.
+
+The table has 30,795 rows. Missing history, such as last year's passengers in 2021, is filled with "same as usual".
