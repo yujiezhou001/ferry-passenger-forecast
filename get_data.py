@@ -93,20 +93,24 @@ def download_weather():
 
 
 def keep_next_day_forecast(raw):
-    """Keep the 12:00 UTC run, and only what it says about the next day."""
-    issued = pd.to_datetime(raw["runtime"], utc=True)
-    forecast_for = pd.to_datetime(raw["ftime"], utc=True).dt.tz_convert(
-        "America/New_York"
+    """Keep the 12:00 UTC run, and only what it says about the next day.
+
+    The day runs until 2 AM the following night, because the last rain
+    forecast of the evening covers the hours until then.
+    """
+    issued = pd.to_datetime(raw["runtime"])
+    forecast_for = (
+        pd.to_datetime(raw["ftime"], utc=True)
+        .dt.tz_convert("America/New_York")
+        .dt.tz_localize(None)
     )
-    issue_day = issued.dt.tz_localize(None).dt.normalize()
-    forecast_day = forecast_for.dt.tz_localize(None).dt.normalize()
+    next_day = issued.dt.normalize() + pd.Timedelta(days=1)
+    hour = (forecast_for - next_day) / pd.Timedelta(hours=1)
 
     weather = raw[WEATHER_COLUMNS].copy()
-    weather.insert(0, "date", forecast_day.dt.strftime("%Y-%m-%d"))
-    weather.insert(1, "hour", forecast_for.dt.hour)
-    is_run = issued.dt.hour == FORECAST_RUN_HOUR
-    is_next_day = (forecast_day - issue_day).dt.days == 1
-    return weather[is_run & is_next_day]
+    weather.insert(0, "date", next_day.dt.strftime("%Y-%m-%d"))
+    weather.insert(1, "hour", hour.astype(int))
+    return weather[(issued.dt.hour == FORECAST_RUN_HOUR) & hour.between(0, 26)]
 
 
 if __name__ == "__main__":
