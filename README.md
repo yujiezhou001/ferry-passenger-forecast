@@ -134,3 +134,20 @@ The charts are in section 4 of [`notebook.ipynb`](notebook.ipynb). The main find
 ![Passengers per hour on weekdays and weekends](images/hours.png)
 
 ![Passengers compared with usual, by temperature and chance of rain](images/weather.png)
+
+## Which columns matter
+
+Not all 46 columns help. To find out which ones do, each column was shuffled in turn, to see how much worse the forecast gets without it. This was checked on 2023, 2024 and 2025, each time with a model that only learned from the years before. 2026 is set aside for the final test.
+
+![The most important columns](images/importance.png)
+
+The first 20 columns give the lowest error, so the models only use those:
+
+| Group | Columns kept |
+|---|---|
+| Route and shift | `route`, `shift` |
+| Calendar | `weekday`, `is_weekend`, `day_of_year`, `days_since_holiday`, `days_to_holiday` |
+| Weather | `temperature_change`, `rain_change`, `rain_chance`, `clouds`, `wind`, `dew_point`, `usual_dew_point` |
+| Recent ridership | `usual`, `weekday_factor`, `busy_7_days_ago`, `same_day_last_week_ratio`, `average_7_days_adjusted_ratio`, `same_day_last_year_ratio` |
+
+How the forecast differs from the weather of recent weeks matters most. That is what a simple average of past weeks cannot know.
