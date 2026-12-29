@@ -151,3 +151,22 @@ The first 20 columns give the lowest error, so the models only use those:
 | Recent ridership | `usual`, `weekday_factor`, `busy_7_days_ago`, `same_day_last_week_ratio`, `average_7_days_adjusted_ratio`, `same_day_last_year_ratio` |
 
 How the forecast differs from the weather of recent weeks matters most. That is what a simple average of past weeks cannot know.
+
+## Comparing the models
+
+Four kinds of models were compared with four simple guesses, on the same three years as above. The bar to beat is **"usual, adjusted"**: the average of the last 4 same weekdays, corrected for the weather and days off. A manager could make that one in a spreadsheet.
+
+![Average error of the guesses and models](images/models.png)
+
+| Forecast | Average error | RMSE | Error in % |
+|---|---|---|---|
+| Usual | 348 | 636 | 26.7% |
+| Usual, adjusted | 274 | 509 | 21.0% |
+| Linear regression | 271 | 475 | 20.7% |
+| Random forest | 227 | 427 | 17.4% |
+| Neural network | 223 | 411 | 17.1% |
+| **XGBoost** | **210** | **395** | **16.1%** |
+
+The average error and RMSE are in passengers per shift, and RMSE counts large misses more. XGBoost has the smallest error in each of the three years. On average it is 23% better than the best simple guess.
+
+These scores are from before tuning the models' settings.
