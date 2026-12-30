@@ -169,4 +169,19 @@ Four kinds of models were compared with four simple guesses, on the same three y
 
 The average error and RMSE are in passengers per shift, and RMSE counts large misses more. XGBoost has the smallest error in each of the three years. On average it is 23% better than the best simple guess.
 
-These scores are from before tuning the models' settings.
+### Tuning
+
+The scores above are from before tuning. Then different settings were tried for every model, still on the same three years:
+
+| Model | What was tuned | Error before | Error after |
+|---|---|---|---|
+| Linear regression | regularization | 271 | 264 |
+| Random forest | number and depth of trees, columns per split, smallest group, sampling | 227 | 224 |
+| Extra trees | number of trees | | 218 |
+| XGBoost | number and depth of trees, learning rate, smallest group, sampling, regularization | 210 | 206 |
+| Neural network | size, dropout, learning rate | 223 | 203 |
+| **XGBoost and neural network together** | | | **197** |
+
+The neural network improved the most. The first version came from scikit-learn. The tuned one is written in PyTorch ([network.py](network.py)), which made two things possible: **dropout**, and training directly for a small average error.
+
+**The chosen model is the average of XGBoost and the neural network.** They work in very different ways, so some of their mistakes cancel out. Together they are the best in each of the three years, and 28% better than the best simple guess.
