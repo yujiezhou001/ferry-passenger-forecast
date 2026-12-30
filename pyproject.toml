@@ -9,6 +9,7 @@ dependencies = [
     "pandas>=3.1.2",
     "requests>=2.34.2",
     "scikit-learn>=1.10.0",
+    "torch>=2.16.0",
     "xgboost>=3.5.0",
 ]
 
@@ -18,3 +19,12 @@ dev = [
     "matplotlib>=3.11.2",
     "seaborn>=0.13.2",
 ]
+
+# On Linux, use the CPU version of PyTorch. It is much smaller, and the model is too small to need a GPU.
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
