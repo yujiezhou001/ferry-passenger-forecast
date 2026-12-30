@@ -213,3 +213,32 @@ The chosen model learned from 2021 to 2025 and was then tested once on January t
 Here is one route and shift, Rockaway-Soundview at midday, in the summer of 2026:
 
 ![Forecast and actual passengers on one route](images/example.png)
+
+## Training script
+
+[train.py](train.py) does the same as the notebook, without the analysis:
+
+```bash
+uv run python train.py
+```
+
+It takes less than a minute. First it repeats the final test on 2026, to show that the script gives the same result as the notebook. Then it trains the model again on all the data, including 2026, because a model for daily use should know the most recent months:
+
+```text
+30,795 shifts, 2021-01-09 to 2026-10-31
+test on 2026: off by 266 passengers per shift, 82.5% accurate
+trained on all 30,795 shifts and saved to model.bin (3.9 MB)
+```
+
+`model.bin` holds the model and the past passengers and weather. A new forecast needs both, to compare tomorrow with recent weeks.
+
+## Project files
+
+| File | What it does |
+|---|---|
+| [get_data.py](get_data.py) | Downloads the raw data |
+| [notebook.ipynb](notebook.ipynb) | Cleaning, charts, model comparison, tuning and the final test |
+| [features.py](features.py) | Cleans the data and builds the input columns, for training and for new forecasts |
+| [network.py](network.py) | The neural network |
+| [train.py](train.py) | Trains the final model and saves it |
+| `model.bin` | The trained model |
