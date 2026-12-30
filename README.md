@@ -4,6 +4,8 @@ Forecasts how many passengers each NYC Ferry route will carry tomorrow, for the 
 
 The forecast combines recent ridership, the weather forecast for the next day and the calendar.
 
+**Result: 82.5% accurate** on ten months of data that the model had never learned from. The best simple guess reaches 76.6%.
+
 ## The problem
 
 A ferry operator has to decide how many people work each route before the day starts. Too few means long lines and slow boarding. Too many means paying people to wait.
@@ -51,6 +53,8 @@ The model predicts passengers, not staff. The manager turns passengers into staf
 
 The main score is the mean absolute error: on average, how many passengers the forecast is off by.
 
+The final result is also given as an **accuracy**: 100% minus all misses together as a share of all passengers. For example, 82.5% accurate means that the misses add up to 17.5% of the passengers.
+
 A model is only worth using if it beats what a manager could do without one. It is compared with simple guesses, including the average of the last 4 same weekdays and that same average adjusted for weather and holidays. All scores come from dates later than the ones used for training.
 
 ## Limits
@@ -58,6 +62,8 @@ A model is only worth using if it beats what a manager could do without one. It 
 - The data counts people who boarded, not people left behind when a boat was full.
 - There is no staffing data, so the project cannot say how many people were working.
 - The forecast covers the next day only, because it depends on the weather forecast.
+- Holidays are harder to forecast than other days, because each one comes only once a year.
+- The model cannot see sudden events coming, such as a problem on another transit line.
 - The public data is updated every quarter. Daily use would need the operator's own daily counts.
 
 ## Setup
@@ -185,3 +191,25 @@ The scores above are from before tuning. Then different settings were tried for 
 The neural network improved the most. The first version came from scikit-learn. The tuned one is written in PyTorch ([network.py](network.py)), which made two things possible: **dropout**, and training directly for a small average error.
 
 **The chosen model is the average of XGBoost and the neural network.** They work in very different ways, so some of their mistakes cancel out. Together they are the best in each of the three years, and 28% better than the best simple guess.
+
+## Final test
+
+The chosen model learned from 2021 to 2025 and was then tested once on January to October 2026. That year was not used to choose the columns, the model or its settings.
+
+| Forecast | Accuracy | Average error | RMSE |
+|---|---|---|---|
+| Usual | 70.5% | 448 | 807 |
+| Usual, adjusted (best simple guess) | 76.6% | 356 | 662 |
+| **Final model** | **82.5%** | **266** | **500** |
+
+**The forecast is 82.5% accurate.** On average, it is off by 266 passengers per shift, 25% less than the best simple guess, and it is better on 75% of the days. 2026 was a harder year for every method, but the model kept most of its lead.
+
+![Average error by month in 2026](images/final_test.png)
+
+**Warning about busy shifts.** When the model says a shift will have at least 30% more passengers than usual, it is right 78% of the time (best simple guess: 61%). It catches 55% of these shifts (best simple guess: 38%).
+
+**Where it struggles.** The accuracy is 85% on weekdays, 80% on weekends and 69% on holidays. A few days with sudden crowds were missed completely. From September 29 to October 1, for example, 1.5 to 1.9 times the usual number of passengers came, with no holiday and normal weather.
+
+Here is one route and shift, Rockaway-Soundview at midday, in the summer of 2026:
+
+![Forecast and actual passengers on one route](images/example.png)
