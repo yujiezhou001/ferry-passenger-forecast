@@ -287,6 +287,19 @@ For a day it cannot forecast, the service answers with the dates to choose from.
 uv run python predict_test.py
 ```
 
+## Docker
+
+The [Dockerfile](Dockerfile) packs the page, the API and the model into one image, so they run on any computer with Docker, without Python or uv:
+
+```bash
+docker build -t ferry-forecast .
+docker run --rm -p 9696:9696 ferry-forecast
+```
+
+Then open <http://localhost:9696>. The first build can take a few minutes, because it installs PyTorch.
+
+The versions come from `uv.lock`, so the container uses the same packages as the project and gives the same forecasts. To keep the image smaller, it uses the versions of PyTorch and XGBoost without support for graphics cards.
+
 ## Project files
 
 | File | What it does |
@@ -299,4 +312,5 @@ uv run python predict_test.py
 | `model.bin` | The trained model |
 | [predict.py](predict.py) | The web service |
 | [static/](static/) | The web page |
+| [Dockerfile](Dockerfile) | Packs the service into a container |
 | [predict_test.py](predict_test.py) | Sends example requests to the web service |
