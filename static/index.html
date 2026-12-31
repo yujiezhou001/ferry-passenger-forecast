@@ -8,100 +8,175 @@
     <link rel="stylesheet" href="style.css">
     <script src="page.js" defer></script>
   </head>
-  <body>
+  <body data-shift="midday">
+    <!-- The harbor behind the page. Its sky follows the chosen shift and weather. -->
+    <div class="scene" aria-hidden="true">
+      <div class="sun"></div>
+      <svg class="clouds" viewBox="0 0 1440 300" preserveAspectRatio="xMidYMin slice">
+        <path d="M70 118a26 26 0 0 1 8-51 40 40 0 0 1 75-10 32 32 0 0 1 50 24 19 19 0 0 1-2 37z"/>
+        <path d="M1150 88a20 20 0 0 1 6-39 31 31 0 0 1 58-8 25 25 0 0 1 39 19 15 15 0 0 1-2 28z"/>
+        <path d="M1296 196a24 24 0 0 1 7-47 37 37 0 0 1 69-9 29 29 0 0 1 46 22 17 17 0 0 1-2 34z"/>
+      </svg>
+      <svg class="skyline" viewBox="0 0 560 220">
+        <path class="far" d="M0 220v-96h22v-22h30v40h26v-62h12v-10h16v10h12v52h34v-44h26v70h30V92h34v44h28V70h30v80h36v-38h30v52h32v-26h34v38h36v-18h30v32h22v24z"/>
+        <path class="near" d="M0 220v-62h28v-34h34v46h14V96h8V84h24v12h8v66h18v-46h28v40h14l5-96 7-8V20h3v32l7 8 5 96h14v-38h28v26h18v-30h8v-8h16v8h8v60h24v-28h32v40h30v-18h26v28h38v-12h30v18h40v18z"/>
+        <path class="windows" d="M36 134h4v4h-4zm12 12h4v4h-4zm36-38h4v4h-4zm14 16h4v4h-4zm-14 18h4v4h-4zm58-14h4v4h-4zm12 14h4v4h-4zm36-42h4v4h-4zm4 28h4v4h-4zm-6 26h4v4h-4zm36-14h4v4h-4zm58-6h4v4h-4zm12 18h4v4h-4zm44 4h4v4h-4z"/>
+      </svg>
+      <svg class="bridge" viewBox="0 0 660 200">
+        <path class="cables" d="M0 132L28 125L57 116L85 103L113 87L142 68L170 46M170 46L193 68L216 87L239 103L261 115L284 123L307 128L330 130L353 128L376 123L399 115L421 103L444 87L467 68L490 46M490 46L518 68L547 87L575 103L603 116L632 125L660 132M14 129V140M30 125V140M46 120V140M62 114V140M78 106V140M94 98V140M110 89V140M126 79V140M142 68V140M190 66V140M206 80V140M222 92V140M238 102V140M254 111V140M270 118V140M286 124V140M302 127V140M318 130V140M334 130V140M350 129V140M366 126V140M382 121V140M398 115V140M414 107V140M430 97V140M446 86V140M462 73V140M510 62V140M526 74V140M542 84V140M558 94V140M574 102V140M590 110V140M606 117V140M622 122V140M638 127V140M654 131V140"/>
+        <path class="towers" fill-rule="evenodd" d="M155 200V44h-2v-6h34v6h-2V200zM161 136V84q0-10 4-14 4 4 4 14v52zM171 136V84q0-10 4-14 4 4 4 14v52zM475 200V44h-2v-6h34v6h-2V200zM481 136V84q0-10 4-14 4 4 4 14v52zM491 136V84q0-10 4-14 4 4 4 14v52z"/>
+        <path class="deck" d="M0 137h660v6H0z"/>
+      </svg>
+      <div class="water">
+        <svg class="wave back"><pattern id="back" width="240" height="400" patternUnits="userSpaceOnUse"><path d="M0 9q60-10 120 0t120 0v400H0z"/></pattern><rect width="100%" height="100%" fill="url(#back)"/></svg>
+        <svg class="ferry" viewBox="0 0 150 52">
+          <path class="cabin" d="M22 32V18h20V8h46l12 10h14l10 14z"/>
+          <path class="glass" d="M48 12h36l6 6H48zM28 22h84l5 6H28z"/>
+          <path class="hull" d="M8 32h134l-14 18H18z"/>
+          <path class="stripe" d="M10 36h129l-2 3H12z"/>
+        </svg>
+        <svg class="wave middle"><pattern id="middle" width="320" height="400" patternUnits="userSpaceOnUse"><path d="M0 10q80-12 160 0t160 0v400H0z"/></pattern><rect width="100%" height="100%" fill="url(#middle)"/></svg>
+        <svg class="wave front"><pattern id="front" width="400" height="400" patternUnits="userSpaceOnUse"><path d="M0 11q100-14 200 0t200 0v400H0z"/></pattern><rect width="100%" height="100%" fill="url(#front)"/></svg>
+      </div>
+      <div class="rain"></div>
+    </div>
+
+    <header>
+      <a class="brand" href="/">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="8"/>
+          <path d="M9 15v-4h4V8h6v3h4v4l3 1-3 6H9l-3-6z"/>
+          <path class="line" d="M6 25q2.5-2 5 0t5 0 5 0 5 0"/>
+        </svg>
+        Ferry Forecast
+      </a>
+      <nav>
+        <a href="#about">About</a>
+        <a href="/docs">API</a>
+      </nav>
+    </header>
+
     <main>
       <h1>How busy will the ferry be?</h1>
-      <p>Choose a shift, tell us the weather, and see how many passengers to expect, so you can plan your staff the day before.</p>
+      <p class="lead">Choose a shift, tell us the weather, and see how many passengers to expect, so you can plan your staff the day before.</p>
 
-      <form novalidate autocomplete="off">
-        <section>
-          <h2>Which shift are you planning?</h2>
+      <div class="card">
+        <form novalidate autocomplete="off">
+          <section>
+            <h2>Which shift are you planning?</h2>
 
-          <fieldset>
-            <legend>Day</legend>
-            <div class="choices" id="days"></div>
-            <p class="hint" id="data-ends"></p>
-          </fieldset>
+            <fieldset>
+              <legend>Day</legend>
+              <div class="choices" id="days"></div>
+              <p class="hint" id="data-ends"></p>
+            </fieldset>
 
-          <fieldset>
-            <legend>Route</legend>
-            <div class="choices">
-              <label><input type="radio" name="route" value="ER" checked>East River</label>
-              <label><input type="radio" name="route" value="AS">Astoria</label>
-              <label><input type="radio" name="route" value="SG">St. George</label>
-              <label><input type="radio" name="route" value="RS">Rockaway-Soundview</label>
-              <label><input type="radio" name="route" value="SB">South Brooklyn</label>
+            <fieldset>
+              <legend>Route</legend>
+              <div class="choices">
+                <label><input type="radio" name="route" value="ER" checked>East River</label>
+                <label><input type="radio" name="route" value="AS">Astoria</label>
+                <label><input type="radio" name="route" value="SG">St. George</label>
+                <label><input type="radio" name="route" value="RS">Rockaway-Soundview</label>
+                <label><input type="radio" name="route" value="SB">South Brooklyn</label>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend>Shift</legend>
+              <div class="choices">
+                <label><input type="radio" name="shift" value="morning">Morning<small>before 11 am</small></label>
+                <label><input type="radio" name="shift" value="midday" checked>Midday<small>11 am to 5 pm</small></label>
+                <label><input type="radio" name="shift" value="evening">Evening<small>after 5 pm</small></label>
+              </div>
+            </fieldset>
+          </section>
+
+          <section>
+            <h2>What does the weather forecast say?</h2>
+            <p>We filled in the usual weather for this time of year. Change it to match your weather app, or try different weather to see what happens.</p>
+
+            <label class="slider">
+              <span>Highest temperature <output id="temperature-value"></output></span>
+              <input type="range" name="temperature" min="0" max="105">
+            </label>
+            <label class="slider">
+              <span>Chance of rain <output id="rain-value"></output></span>
+              <input type="range" name="rain_chance" min="0" max="100">
+            </label>
+
+            <details id="more-weather">
+              <summary>More weather details</summary>
+              <div class="fields">
+                <label>Sky
+                  <select name="clouds">
+                    <option value="0">Clear</option>
+                    <option value="1">Mostly clear</option>
+                    <option value="2">Partly cloudy</option>
+                    <option value="3">Mostly cloudy</option>
+                    <option value="4">Overcast</option>
+                  </select>
+                </label>
+                <label>Wind (mph)
+                  <input type="number" name="wind" min="0" max="100" required>
+                </label>
+                <label>Dew point (°F)
+                  <input type="number" name="dew_point" min="-40" max="90" required>
+                </label>
+              </div>
+            </details>
+          </section>
+
+          <section>
+            <h2>See the forecast</h2>
+            <button>Get forecast</button>
+            <p id="message" aria-live="polite"></p>
+
+            <div id="result" hidden>
+              <p class="number"><strong id="passengers"></strong> passengers expected</p>
+              <p><b id="verdict"></b> <span id="advice"></span></p>
+              <div class="bar"><span>Expected</span><i id="expected-bar"></i><span id="expected"></span></div>
+              <div class="bar usual"><span>Usual</span><i id="usual-bar"></i><span id="usual"></span></div>
+              <p class="hint">Usual is the average of the last 4 <span id="weekday"></span>s.</p>
             </div>
-          </fieldset>
+          </section>
+        </form>
 
-          <fieldset>
-            <legend>Shift</legend>
-            <div class="choices">
-              <label><input type="radio" name="shift" value="morning">Morning<small>before 11 am</small></label>
-              <label><input type="radio" name="shift" value="midday" checked>Midday<small>11 am to 5 pm</small></label>
-              <label><input type="radio" name="shift" value="evening">Evening<small>after 5 pm</small></label>
-            </div>
-          </fieldset>
-        </section>
+        <details id="developers">
+          <summary>For developers: what is sent to the model</summary>
+          <h3>Request</h3>
+          <pre id="request"></pre>
+          <h3>Answer</h3>
+          <pre id="answer">Get a forecast to see the answer.</pre>
+          <p class="hint">All requests are described in the <a href="/docs">API documentation</a>.</p>
+        </details>
+      </div>
 
-        <section>
-          <h2>What does the weather forecast say?</h2>
-          <p>We filled in the usual weather for this time of year. Change it to match your weather app, or try different weather to see what happens.</p>
-
-          <label class="slider">
-            <span>Highest temperature <output id="temperature-value"></output></span>
-            <input type="range" name="temperature" min="0" max="105">
-          </label>
-          <label class="slider">
-            <span>Chance of rain <output id="rain-value"></output></span>
-            <input type="range" name="rain_chance" min="0" max="100">
-          </label>
-
-          <details id="more-weather">
-            <summary>More weather details</summary>
-            <div class="fields">
-              <label>Sky
-                <select name="clouds">
-                  <option value="0">Clear</option>
-                  <option value="1">Mostly clear</option>
-                  <option value="2">Partly cloudy</option>
-                  <option value="3">Mostly cloudy</option>
-                  <option value="4">Overcast</option>
-                </select>
-              </label>
-              <label>Wind (mph)
-                <input type="number" name="wind" min="0" max="100" required>
-              </label>
-              <label>Dew point (°F)
-                <input type="number" name="dew_point" min="-40" max="90" required>
-              </label>
-            </div>
-          </details>
-        </section>
-
-        <section>
-          <h2>See the forecast</h2>
-          <button>Get forecast</button>
-          <p id="message" aria-live="polite"></p>
-
-          <div id="result" hidden>
-            <p class="number"><strong id="passengers"></strong> passengers expected</p>
-            <p><b id="verdict"></b> <span id="advice"></span></p>
-            <div class="bar"><span>Expected</span><i id="expected-bar"></i><span id="expected"></span></div>
-            <div class="bar usual"><span>Usual</span><i id="usual-bar"></i><span id="usual"></span></div>
-            <p class="hint">Usual is the average of the last 4 <span id="weekday"></span>s. In a test on 2026, the forecasts were 82.5% accurate. They cannot see sudden events coming.</p>
+      <div class="card" id="about">
+        <h2>About the forecast</h2>
+        <dl>
+          <div>
+            <dt>What it looks at</dt>
+            <dd>The weather, the weekday, holidays, and how many passengers came in recent weeks.</dd>
           </div>
-        </section>
-      </form>
-
-      <details id="developers">
-        <summary>For developers: what is sent to the model</summary>
-        <h3>Request</h3>
-        <pre id="request"></pre>
-        <h3>Answer</h3>
-        <pre id="answer">Get a forecast to see the answer.</pre>
-        <p class="hint">All requests are described in the <a href="/docs">API documentation</a>.</p>
-      </details>
+          <div>
+            <dt>How accurate it is</dt>
+            <dd>82.5% in a test on January to October 2026. The usual number alone reaches 70.5%.</dd>
+          </div>
+          <div>
+            <dt>What it cannot see</dt>
+            <dd>Sudden events, such as a problem on the subway. Holidays are also harder to forecast.</dd>
+          </div>
+        </dl>
+      </div>
     </main>
+
+    <footer>
+      <div>
+        <p>Data from <a href="https://data.cityofnewyork.us/d/t5n6-gx8c">NYC Open Data</a> and the <a href="https://mesonet.agron.iastate.edu/mos/">Iowa State University weather archive</a></p>
+        <p><a href="https://github.com/yujiezhou001/ferry-passenger-forecast">Code on GitHub</a></p>
+        <p>A machine learning project, not affiliated with NYC Ferry</p>
+      </div>
+    </footer>
   </body>
 </html>

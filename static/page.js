@@ -54,12 +54,20 @@ function makeRequest() {
   };
 }
 
+// The harbor in the background follows the shift and the weather
+function paintScene({ shift, clouds, rain_chance: rain }) {
+  document.body.dataset.shift = shift;
+  document.body.style.setProperty("--clouds", clouds / 4);
+  document.body.style.setProperty("--rain", rain / 100);
+}
+
 const asText = (value) => JSON.stringify(value, null, 2);
 
 form.addEventListener("input", ({ target }) => {
   if (WEATHER.includes(target.name)) edited[target.name] = target.value;
   fillWeather(target);
   find("request").textContent = asText(makeRequest());
+  paintScene(makeRequest());
 
   latest += 1;
   if (!find("result").hidden) {
@@ -136,6 +144,7 @@ async function start() {
   find("data-ends").textContent = `The passenger data ends on ${lastDay}, so only the next two days can be forecast.`;
   fillWeather();
   find("request").textContent = asText(makeRequest());
+  paintScene(makeRequest());
 }
 
 start().catch((error) => {

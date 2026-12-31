@@ -1,7 +1,25 @@
+@property --sky {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #d3e7f6;
+}
+
+@property --horizon {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #f3f8fb;
+}
+
 :root {
-  --text: #1d2430;
-  --gray: #5b6470;
-  --line: #cbd2da;
+  --text: #14283b;
+  --gray: #52616f;
+  --line: #cbd5de;
+  --navy: #14344f;
+  --far: #bfd3e3;
+  --near: #a5bfd4;
+  --water: #b5d1e5;
+  --water-middle: #a2c4dd;
+  --water-front: #8fb6d3;
   --blue: #257de0;
   --blue-text: #1a5fb4;
   --blue-light: #e8f1fc;
@@ -14,27 +32,345 @@
 body {
   margin: 0;
   color: var(--text);
-  font: 16px/1.5 system-ui, sans-serif;
+  font: 16px/1.5 "Avenir Next", "Segoe UI", system-ui, sans-serif;
+}
+
+a {
+  color: var(--blue-text);
+}
+
+/* The harbor behind the page: --clouds and --rain go from 0 to 1 and come from page.js */
+.scene {
+  --water-height: clamp(150px, 20vh, 190px);
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: linear-gradient(var(--sky), var(--horizon) 80%);
+  transition: --sky 1.2s, --horizon 1.2s;
+}
+
+[data-shift="morning"] .scene {
+  --sky: #dbe8f4;
+  --horizon: #fdeedd;
+}
+
+[data-shift="evening"] .scene {
+  --sky: #cfd3ec;
+  --horizon: #fbe0d2;
+  --far: #c9c7de;
+  --near: #a9aecf;
+  --water: #bcc9e3;
+  --water-middle: #a8b9da;
+  --water-front: #93a9ce;
+}
+
+/* A gray veil for clouds and rain */
+.scene::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #cdd6de;
+  opacity: calc(max(var(--clouds, 0.5) - 0.5, var(--rain, 0) - 0.4) * 1.2);
+  transition: opacity 0.6s;
+}
+
+.scene svg,
+.sun {
+  position: absolute;
+}
+
+.sun {
+  top: 14vh;
+  left: calc(50% - 540px); /* always beside the page, never behind the title */
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  background: #fff6d8;
+  opacity: calc(1 - max(var(--clouds, 0.5) * 0.7, var(--rain, 0)));
+  transition: top 1.2s, background 1.2s, opacity 0.6s;
+}
+
+[data-shift="morning"] .sun {
+  top: 46vh;
+  background: #ffdcb0;
+}
+
+[data-shift="evening"] .sun {
+  top: 52vh;
+  background: #ffc9a8;
+}
+
+.clouds {
+  top: 40px;
+  width: 100%;
+  height: 300px;
+  fill: white;
+  opacity: calc(max(var(--clouds, 0.5), var(--rain, 0)) * 0.9);
+  transition: opacity 0.6s;
+}
+
+.skyline,
+.bridge {
+  bottom: calc(var(--water-height) - 20px);
+  height: clamp(180px, 27vh, 230px);
+}
+
+.skyline {
+  left: 0;
+}
+
+.bridge {
+  right: -40px;
+}
+
+.scene path,
+.wave {
+  transition: fill 1.2s, stroke 1.2s;
+}
+
+.far {
+  fill: var(--far);
+}
+
+.near {
+  fill: var(--near);
+}
+
+.windows {
+  fill: #ffe9b0;
+  opacity: 0;
+  transition: opacity 1.2s;
+}
+
+[data-shift="evening"] .windows {
+  opacity: 1;
+}
+
+.cables {
+  fill: none;
+  stroke: var(--near);
+}
+
+.towers,
+.deck {
+  fill: var(--near);
+}
+
+.water {
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--water-height);
+}
+
+.wave {
+  left: 0;
+  width: calc(100% + 400px);
+  height: 100%;
+  animation: drift 24s linear infinite;
+}
+
+.back {
+  --width: 240px;
+  fill: var(--water);
+}
+
+.middle {
+  --width: 320px;
+  top: 28%;
+  fill: var(--water-middle);
+  animation-duration: 18s;
+}
+
+.front {
+  --width: 400px;
+  top: 58%;
+  fill: var(--water-front);
+  animation-duration: 14s;
+}
+
+@keyframes drift {
+  to {
+    transform: translateX(calc(-1 * var(--width)));
+  }
+}
+
+.ferry {
+  top: calc(28% - 36px);
+  left: -160px;
+  width: 150px;
+  animation: cross 150s linear -16s infinite;
+}
+
+@keyframes cross {
+  to {
+    transform: translateX(calc(100vw + 320px));
+  }
+}
+
+.cabin {
+  fill: white;
+}
+
+.glass {
+  fill: #9dbbd2;
+}
+
+.hull {
+  fill: var(--navy);
+}
+
+.stripe {
+  fill: #6fb1f0;
+}
+
+.rain {
+  position: absolute;
+  inset: -120px 0 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' stroke='%236f8ca5' stroke-linecap='round'%3E%3Cpath d='M22 10l-5 18M74 38l-5 18M106 84l-5 18M44 78l-5 18'/%3E%3C/svg%3E");
+  mask: linear-gradient(90deg, black calc(50% - 440px), transparent calc(50% - 390px) calc(50% + 390px), black calc(50% + 440px)); /* keep the text clear */
+  opacity: calc((var(--rain, 0) - 0.45) * 1.1);
+  transition: opacity 0.6s;
+  animation: fall 1.6s linear infinite;
+}
+
+@keyframes fall {
+  to {
+    transform: translateY(120px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene * {
+    animation-play-state: paused;
+    transition: none;
+  }
+}
+
+/* Header, cards and footer */
+header,
+main,
+footer div {
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 24px 0;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--navy);
+  font-size: 18px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.brand svg {
+  width: 32px;
+  fill: white;
+}
+
+.brand rect {
+  fill: var(--navy);
+}
+
+.brand .line {
+  fill: none;
+  stroke: #6fb1f0;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+nav {
+  display: flex;
+  gap: 24px;
+  font-size: 15px;
+}
+
+nav a {
+  color: var(--navy);
+  text-decoration: none;
+}
+
+nav a:hover {
+  text-decoration: underline;
 }
 
 main {
-  max-width: 640px;
-  margin: 0 auto;
-  padding: 48px 24px;
+  padding: 40px 0 176px; /* leaves a view of the harbor at the end */
 }
 
 h1 {
   margin: 0;
-  font-size: 28px;
-  line-height: 1.25;
+  color: var(--navy);
+  font-size: 40px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
 }
 
-h1 + p {
-  margin: 8px 0 40px;
+.lead {
+  max-width: 560px;
+  margin: 12px 0 32px;
+  font-size: 18px;
+}
+
+.card {
+  margin-bottom: 24px;
+  padding: 40px;
+  border-radius: 16px;
+  background: white;
+  box-shadow: 0 1px 2px rgb(20 52 79 / 8%), 0 16px 40px rgb(20 52 79 / 10%);
+}
+
+dl {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 32px;
+  margin: 12px 0 0;
+}
+
+dt {
+  font-weight: 600;
+}
+
+dd {
+  margin: 4px 0 0;
   color: var(--gray);
+  font-size: 15px;
 }
 
-/* The three numbered steps */
+footer {
+  padding: 0 0 20px;
+  color: var(--navy);
+  font-size: 14px;
+}
+
+footer div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 24px;
+}
+
+footer p {
+  margin: 0;
+}
+
+footer a {
+  color: inherit;
+}
+
+/* The three numbered steps, joined like the stops of a ferry route */
 form {
   counter-reset: step;
 }
@@ -57,6 +393,15 @@ section::before {
   font-weight: 600;
   line-height: 32px;
   text-align: center;
+}
+
+section:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 40px;
+  bottom: -32px;
+  left: 15px;
+  border-left: 2px dotted #b9d3ee;
 }
 
 h2 {
@@ -203,6 +548,14 @@ button:hover {
   margin: 16px 0 0;
 }
 
+#result {
+  margin-top: 12px;
+  padding: 20px 24px;
+  border-radius: 12px;
+  background: #f1f7fd;
+  transition: opacity 0.2s;
+}
+
 #result.outdated {
   opacity: 0.35;
 }
@@ -241,7 +594,8 @@ button:hover {
 }
 
 #developers {
-  padding-left: 48px;
+  padding: 24px 0 0 48px;
+  border-top: 1px solid #e4eaef;
   font-size: 14px;
 }
 
@@ -259,9 +613,36 @@ pre {
   white-space: pre-wrap;
 }
 
-@media (max-width: 480px) {
+@media (max-width: 800px) {
+  .bridge,
+  .ferry {
+    display: none;
+  }
+
+  header,
+  main,
+  footer div {
+    margin: 0 20px;
+  }
+}
+
+@media (max-width: 560px) {
   main {
-    padding: 32px 16px;
+    padding-top: 16px;
+  }
+
+  h1 {
+    font-size: 30px;
+  }
+
+  .card {
+    margin-inline: -8px;
+    padding: 24px 20px;
+  }
+
+  dl {
+    grid-template-columns: 1fr;
+    gap: 16px;
   }
 
   section,
@@ -271,5 +652,9 @@ pre {
 
   section h2 {
     padding-left: 44px;
+  }
+
+  section:not(:last-child)::after {
+    content: none;
   }
 }

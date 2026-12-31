@@ -246,9 +246,9 @@ The included data ends on October 31, 2026, so they can forecast **November 1 an
 
 Open <http://localhost:9696>, choose a shift, set the weather and click **Get forecast**:
 
-<img src="images/page.png" width="480" alt="The page: choose a shift, set the weather, and read the forecast">
+<img src="images/page.png" width="640" alt="The page: choose a shift, set the weather, and read the forecast">
 
-The page starts with the usual weather, so a manager only changes what is different tomorrow. It explains the forecast in words, and shows the request and the answer under "For developers".
+The page starts with the usual weather, so a manager only changes what is different tomorrow. The harbor in the background follows the chosen shift and weather. The page explains the forecast in words, and shows the request and the answer under "For developers".
 
 ### The API
 
