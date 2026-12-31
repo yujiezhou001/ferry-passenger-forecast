@@ -1,0 +1,9 @@
+# Send only these files to Docker
+*
+!pyproject.toml
+!uv.lock
+!predict.py
+!features.py
+!network.py
+!model.bin
+!static

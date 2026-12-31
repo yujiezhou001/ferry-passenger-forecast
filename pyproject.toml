@@ -12,7 +12,8 @@ dependencies = [
     "scikit-learn>=1.10.0",
     "torch>=2.16.0",
     "uvicorn>=0.58.0",
-    "xgboost>=3.5.0",
+    "xgboost>=3.5.0; sys_platform != 'linux'",
+    "xgboost-cpu>=3.5.0; sys_platform == 'linux'",
 ]
 
 [dependency-groups]
@@ -22,7 +23,7 @@ dev = [
     "seaborn>=0.13.2",
 ]
 
-# On Linux, use the CPU version of PyTorch. It is much smaller, and the model is too small to need a GPU.
+# On Linux, use the CPU versions of PyTorch and XGBoost. They are much smaller, and the model is too small to need a GPU.
 [[tool.uv.index]]
 name = "pytorch-cpu"
 url = "https://download.pytorch.org/whl/cpu"
