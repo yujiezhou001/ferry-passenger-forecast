@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ferry passenger forecast</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="style.css">
+    <script src="page.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <h1>How busy will the ferry be?</h1>
+      <p>Choose a shift, tell us the weather, and see how many passengers to expect, so you can plan your staff the day before.</p>
+
+      <form novalidate autocomplete="off">
+        <section>
+          <h2>Which shift are you planning?</h2>
+
+          <fieldset>
+            <legend>Day</legend>
+            <div class="choices" id="days"></div>
+            <p class="hint" id="data-ends"></p>
+          </fieldset>
+
+          <fieldset>
+            <legend>Route</legend>
+            <div class="choices">
+              <label><input type="radio" name="route" value="ER" checked>East River</label>
+              <label><input type="radio" name="route" value="AS">Astoria</label>
+              <label><input type="radio" name="route" value="SG">St. George</label>
+              <label><input type="radio" name="route" value="RS">Rockaway-Soundview</label>
+              <label><input type="radio" name="route" value="SB">South Brooklyn</label>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Shift</legend>
+            <div class="choices">
+              <label><input type="radio" name="shift" value="morning">Morning<small>before 11 am</small></label>
+              <label><input type="radio" name="shift" value="midday" checked>Midday<small>11 am to 5 pm</small></label>
+              <label><input type="radio" name="shift" value="evening">Evening<small>after 5 pm</small></label>
+            </div>
+          </fieldset>
+        </section>
+
+        <section>
+          <h2>What does the weather forecast say?</h2>
+          <p>We filled in the usual weather for this time of year. Change it to match your weather app, or try different weather to see what happens.</p>
+
+          <label class="slider">
+            <span>Highest temperature <output id="temperature-value"></output></span>
+            <input type="range" name="temperature" min="0" max="105">
+          </label>
+          <label class="slider">
+            <span>Chance of rain <output id="rain-value"></output></span>
+            <input type="range" name="rain_chance" min="0" max="100">
+          </label>
+
+          <details id="more-weather">
+            <summary>More weather details</summary>
+            <div class="fields">
+              <label>Sky
+                <select name="clouds">
+                  <option value="0">Clear</option>
+                  <option value="1">Mostly clear</option>
+                  <option value="2">Partly cloudy</option>
+                  <option value="3">Mostly cloudy</option>
+                  <option value="4">Overcast</option>
+                </select>
+              </label>
+              <label>Wind (mph)
+                <input type="number" name="wind" min="0" max="100" required>
+              </label>
+              <label>Dew point (°F)
+                <input type="number" name="dew_point" min="-40" max="90" required>
+              </label>
+            </div>
+          </details>
+        </section>
+
+        <section>
+          <h2>See the forecast</h2>
+          <button>Get forecast</button>
+          <p id="message" aria-live="polite"></p>
+
+          <div id="result" hidden>
+            <p class="number"><strong id="passengers"></strong> passengers expected</p>
+            <p><b id="verdict"></b> <span id="advice"></span></p>
+            <div class="bar"><span>Expected</span><i id="expected-bar"></i><span id="expected"></span></div>
+            <div class="bar usual"><span>Usual</span><i id="usual-bar"></i><span id="usual"></span></div>
+            <p class="hint">Usual is the average of the last 4 <span id="weekday"></span>s. In a test on 2026, the forecasts were 82.5% accurate. They cannot see sudden events coming.</p>
+          </div>
+        </section>
+      </form>
+
+      <details id="developers">
+        <summary>For developers: what is sent to the model</summary>
+        <h3>Request</h3>
+        <pre id="request"></pre>
+        <h3>Answer</h3>
+        <pre id="answer">Get a forecast to see the answer.</pre>
+        <p class="hint">All requests are described in the <a href="/docs">API documentation</a>.</p>
+      </details>
+    </main>
+  </body>
+</html>

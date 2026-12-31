@@ -232,15 +232,27 @@ trained on all 30,795 shifts and saved to model.bin (3.9 MB)
 
 `model.bin` holds the model and the past passengers and weather. A new forecast needs both, to compare tomorrow with recent weeks.
 
-## Web service
+## Web page and API
 
-[predict.py](predict.py) answers requests for a forecast. Start it with:
+[predict.py](predict.py) serves a page for managers and an API for other programs. Start both with:
 
 ```bash
 uv run uvicorn predict:app --port 9696
 ```
 
-Then ask for one shift from another terminal:
+The included data ends on October 31, 2026, so they can forecast **November 1 and 2, 2026**.
+
+### The page
+
+Open <http://localhost:9696>, choose a shift, set the weather and click **Get forecast**:
+
+<img src="images/page.png" width="480" alt="The page: choose a shift, set the weather, and read the forecast">
+
+The page starts with the usual weather, so a manager only changes what is different tomorrow. It explains the forecast in words, and shows the request and the answer under "For developers".
+
+### The API
+
+Ask for one shift from another terminal:
 
 ```bash
 curl -X POST http://localhost:9696/predict \
@@ -267,9 +279,9 @@ The request holds only what a manager knows. The service works out the other col
 
 In the answer, `usual` is the average of the same weekday and shift in the last 4 weeks, and `very_busy` means at least 30% more passengers than that.
 
-The included data ends on October 31, 2026, so the service can forecast **November 1 and 2, 2026**. For any other day, it explains which dates it can forecast.
+For a day it cannot forecast, the service answers with the dates to choose from.
 
-`GET /health` shows whether the service is running, and <http://localhost:9696/docs> has a page to try it in the browser. [predict_test.py](predict_test.py) sends a few examples:
+`GET /options` gives those dates with their usual weather, `GET /health` shows whether the service is running, and <http://localhost:9696/docs> has a page to try it in the browser. [predict_test.py](predict_test.py) sends a few examples:
 
 ```bash
 uv run python predict_test.py
@@ -286,4 +298,5 @@ uv run python predict_test.py
 | [train.py](train.py) | Trains the final model and saves it |
 | `model.bin` | The trained model |
 | [predict.py](predict.py) | The web service |
+| [static/](static/) | The web page |
 | [predict_test.py](predict_test.py) | Sends example requests to the web service |

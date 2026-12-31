@@ -1,4 +1,4 @@
-"""Web service that forecasts the passengers of one ferry shift.
+"""Web service and web page that forecast the passengers of one ferry shift.
 
 Usage: uv run uvicorn predict:app --port 9696
 """
@@ -10,11 +10,13 @@ from typing import Literal
 
 import pandas as pd
 from fastapi import FastAPI, HTTPException
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from features import build_table, forecast
 
 MODEL_FILE = Path(__file__).with_name("model.bin")
+PAGE_FOLDER = Path(__file__).with_name("static")
 
 # A shift is very busy with at least 30% more passengers than usual
 VERY_BUSY = 1.3
@@ -77,12 +79,25 @@ def add_columns(shift):
     return build_table(shifts, saved["ferry"], weather)
 
 
+def usual_weather(date):
+    """Average weather forecast of the same weekday in the last 4 weeks, for each shift."""
+    weeks = [pd.Timestamp(date) - pd.Timedelta(weeks=week) for week in range(1, 5)]
+    recent = saved["weather"][saved["weather"]["date"].isin(weeks)]
+    return recent.drop(columns="date").groupby("shift").mean().round(1).to_dict("index")
+
+
 app = FastAPI(title="Ferry passenger forecast")
 
 
 @app.get("/health")
 def health():
     return {"status": "ok"}
+
+
+@app.get("/options")
+def options():
+    """The days that can be forecast and their usual weather, to fill in the page."""
+    return {"data_ends": last_day.date(), "usual_weather": {str(date): usual_weather(date) for date in DATES}}
 
 
 @app.post("/predict")
@@ -98,3 +113,7 @@ def predict(shift: Shift) -> Forecast:
         percent_vs_usual=round((passengers / usual - 1) * 100),
         very_busy=passengers >= VERY_BUSY * usual,
     )
+
+
+# The page for managers, at http://localhost:9696
+app.mount("/", StaticFiles(directory=PAGE_FOLDER, html=True))
