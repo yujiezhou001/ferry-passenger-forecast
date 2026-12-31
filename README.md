@@ -1,10 +1,20 @@
 # Ferry Passenger Forecast
 
-Forecasts how many passengers each NYC Ferry route will carry tomorrow, for the morning, midday and evening shifts, so managers can put more staff where the crowds will be.
+**How busy will the ferry be tomorrow?** This project forecasts how many passengers each NYC Ferry route will carry in the morning, midday and evening, so managers can put more staff where the crowds will be.
 
-The forecast combines recent ridership, the weather forecast for the next day and the calendar.
+A manager chooses a day, a route and a shift, and sets the weather. The harbor in the background follows along:
+
+![The start of the page: choose a day, a route and a shift](images/app_start.png)
+
+The answer comes in plain words. On a cold and rainy Monday, fewer than half of the usual passengers are expected on the St. George route:
+
+![The forecast: 736 passengers expected, much quieter than usual](images/app_forecast.png)
+
+Behind the page, XGBoost and a neural network work together. They learned from almost six years of public ridership data, the weather forecasts and the calendar.
 
 **Result: 82.5% accurate** on ten months of data that the model had never learned from. The best simple guess reaches 76.6%.
+
+**Built with** Python, scikit-learn, XGBoost, PyTorch, FastAPI, Docker and Kubernetes. To try it, [run it with Docker](#docker) or [set it up with uv](#setup).
 
 ## The problem
 
@@ -244,11 +254,9 @@ The included data ends on October 31, 2026, so they can forecast **November 1 an
 
 ### The page
 
-Open <http://localhost:9696>, choose a shift, set the weather and click **Get forecast**:
+Open <http://localhost:9696>, choose a shift, set the weather and click **Get forecast**, as in the pictures [at the top](#ferry-passenger-forecast).
 
-<img src="images/page.png" width="640" alt="The page: choose a shift, set the weather, and read the forecast">
-
-The page starts with the usual weather, so a manager only changes what is different tomorrow. The harbor in the background follows the chosen shift and weather. The page explains the forecast in words, and shows the request and the answer under "For developers".
+The page starts with the usual weather, so a manager only changes what is different tomorrow. It explains the forecast in words, and shows the request and the answer under "For developers".
 
 ### The API
 
