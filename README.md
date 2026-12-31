@@ -232,6 +232,49 @@ trained on all 30,795 shifts and saved to model.bin (3.9 MB)
 
 `model.bin` holds the model and the past passengers and weather. A new forecast needs both, to compare tomorrow with recent weeks.
 
+## Web service
+
+[predict.py](predict.py) answers requests for a forecast. Start it with:
+
+```bash
+uv run uvicorn predict:app --port 9696
+```
+
+Then ask for one shift from another terminal:
+
+```bash
+curl -X POST http://localhost:9696/predict \
+  -H "Content-Type: application/json" \
+  -d '{"date": "2026-11-01", "route": "ER", "shift": "midday", "temperature": 65, "dew_point": 42, "clouds": 2, "wind": 10, "rain_chance": 0}'
+```
+
+```json
+{"passengers": 7737, "usual": 5698, "percent_vs_usual": 36, "very_busy": true}
+```
+
+The request holds only what a manager knows. The service works out the other columns, such as the weekday, the holidays and the recent weeks, from the history saved in `model.bin`.
+
+| Field | Meaning |
+|---|---|
+| `date` | Day to forecast |
+| `route` | `AS` Astoria, `ER` East River, `RS` Rockaway-Soundview, `SB` South Brooklyn, `SG` St. George |
+| `shift` | `morning`, `midday` or `evening` |
+| `temperature` | Highest temperature in °F |
+| `dew_point` | Average dew point in °F |
+| `clouds` | Average clouds, from 0 (clear) to 4 (overcast) |
+| `wind` | Highest wind speed in knots |
+| `rain_chance` | Highest chance of rain or snow in % |
+
+In the answer, `usual` is the average of the same weekday and shift in the last 4 weeks, and `very_busy` means at least 30% more passengers than that.
+
+The included data ends on October 31, 2026, so the service can forecast **November 1 and 2, 2026**. For any other day, it explains which dates it can forecast.
+
+`GET /health` shows whether the service is running, and <http://localhost:9696/docs> has a page to try it in the browser. [predict_test.py](predict_test.py) sends a few examples:
+
+```bash
+uv run python predict_test.py
+```
+
 ## Project files
 
 | File | What it does |
@@ -242,3 +285,5 @@ trained on all 30,795 shifts and saved to model.bin (3.9 MB)
 | [network.py](network.py) | The neural network |
 | [train.py](train.py) | Trains the final model and saves it |
 | `model.bin` | The trained model |
+| [predict.py](predict.py) | The web service |
+| [predict_test.py](predict_test.py) | Sends example requests to the web service |
