@@ -1,0 +1,11 @@
+# One address for all copies of the service
+apiVersion: v1
+kind: Service
+metadata:
+  name: ferry-forecast
+spec:
+  selector:
+    app: ferry-forecast
+  ports:
+    - port: 80
+      targetPort: 9696
