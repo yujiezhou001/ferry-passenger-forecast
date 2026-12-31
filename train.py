@@ -17,7 +17,7 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 from xgboost import XGBRegressor
 
-from features import COLUMNS, TEXT_COLUMNS, build_table, load_ferry, load_weather
+from features import COLUMNS, TEXT_COLUMNS, build_table, forecast, load_ferry, load_weather
 from network import NeuralNetwork
 
 FERRY_FILE = Path("data/ferry_boardings.csv.gz")
@@ -58,10 +58,6 @@ def train(rows):
     target = np.log(rows["passengers"] / rows["usual"])
     weight = rows["usual"] / rows["usual"].mean()
     return make_model().fit(rows[COLUMNS], target, model__sample_weight=weight)
-
-
-def forecast(model, rows):
-    return rows["usual"] * np.exp(model.predict(rows[COLUMNS]))
 
 
 def main():

@@ -4,6 +4,7 @@ Training and the web service both use these functions, so every column is
 always calculated in the same way. The notebook explains each step.
 """
 
+import numpy as np
 import pandas as pd
 from pandas.tseries.holiday import USFederalHolidayCalendar
 
@@ -163,3 +164,8 @@ def build_table(shifts, ferry, weather):
     table[ratios] = table[ratios].fillna(1)
     table["rain_change"] = table["rain_change"].fillna(0)
     return table
+
+
+def forecast(model, rows):
+    """The model says how busy a shift is compared with usual. Turn that into passengers."""
+    return rows["usual"] * np.exp(model.predict(rows[COLUMNS]))
