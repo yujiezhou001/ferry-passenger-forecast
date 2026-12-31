@@ -300,6 +300,35 @@ Then open <http://localhost:9696>. The first build can take a few minutes, becau
 
 The versions come from `uv.lock`, so the container uses the same packages as the project and gives the same forecasts. To keep the image smaller, it uses the versions of PyTorch and XGBoost without support for graphics cards.
 
+## Kubernetes
+
+The files in [kubernetes/](kubernetes/) run the container in a cluster. [deployment.yaml](kubernetes/deployment.yaml) keeps two copies of the service running and replaces a copy that stops answering. [service.yaml](kubernetes/service.yaml) gives them one address.
+
+To try it on your own computer, install [kind](https://kind.sigs.k8s.io/) and [kubectl](https://kubernetes.io/docs/tasks/tools/), and build the Docker image as described above. Then create a cluster and start the service:
+
+```bash
+kind create cluster --name ferry
+kind load docker-image ferry-forecast --name ferry
+kubectl apply -f kubernetes/
+kubectl rollout status deployment/ferry-forecast
+```
+
+Connect to the service and open <http://localhost:9696>:
+
+```bash
+kubectl port-forward service/ferry-forecast 9696:80
+```
+
+Here it is running, with both copies on the left and a forecast from the cluster on the right:
+
+![Two running copies in the cluster, and the page with a forecast](images/kubernetes.png)
+
+To remove everything again:
+
+```bash
+kind delete cluster --name ferry
+```
+
 ## Project files
 
 | File | What it does |
@@ -313,4 +342,5 @@ The versions come from `uv.lock`, so the container uses the same packages as the
 | [predict.py](predict.py) | The web service |
 | [static/](static/) | The web page |
 | [Dockerfile](Dockerfile) | Packs the service into a container |
+| [kubernetes/](kubernetes/) | Runs the container in a Kubernetes cluster |
 | [predict_test.py](predict_test.py) | Sends example requests to the web service |
