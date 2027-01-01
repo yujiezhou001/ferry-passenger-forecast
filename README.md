@@ -12,7 +12,7 @@ The answer comes in plain words. On a cold and rainy Monday, fewer than half of 
 
 Behind the page, XGBoost and a neural network work together. They learned from almost six years of public ridership data, the weather forecasts and the calendar.
 
-**Result: 82.5% accurate** on ten months of data that the model had never learned from. The best simple guess reaches 76.6%.
+**Result: 82.5% accurate** on ten months of data that the model had never learned from.
 
 **Built with** Python, scikit-learn, XGBoost, PyTorch, FastAPI, Docker and Kubernetes. To try it, [run it with Docker](#docker) or [set it up with uv](#setup).
 
@@ -57,8 +57,8 @@ Around noon each day, an operations manager asks for tomorrow's forecast for eve
 | About the same | Keep the plan |
 | Much quieter than usual | Offer time off, or plan training and maintenance |
 
-The model predicts passengers, not staff. The manager turns passengers into staff using the operator's own rule, such as one person per so many passengers.
-
+The model predicts passengers, not staff.
+z
 ## How success is measured
 
 The main score is the mean absolute error: on average, how many passengers the forecast is off by.
@@ -84,6 +84,20 @@ The project uses Python 3.12 and [uv](https://docs.astral.sh/uv/).
 git clone https://github.com/yujiezhou001/ferry-passenger-forecast.git
 cd ferry-passenger-forecast
 uv sync
+```
+
+`uv sync` creates a virtual environment in `.venv` and installs the exact versions from `uv.lock`. All commands below start with `uv run`, which uses this environment by itself. To activate it yourself:
+
+```bash
+source .venv/bin/activate
+```
+
+On Windows, use `.venv\Scripts\activate`.
+
+To open the notebook, choose the `.venv` environment in VS Code, or start JupyterLab. Running all of it takes about 3 minutes:
+
+```bash
+uv run --with jupyterlab jupyter lab notebook.ipynb
 ```
 
 ## Data
@@ -119,7 +133,7 @@ The result is 30,927 shifts on five routes: Astoria, East River, Rockaway-Soundv
 **Weather data**
 
 - Turned the cloud codes into numbers from 0 (clear) to 4 (overcast).
-- Gave each shift the weather of its own hours, because rain in the evening should not change the morning forecast.
+- Gave each shift the weather forecast for its own hours. If rain is expected only in the evening, the morning shift still counts as dry.
 
 The result is one row per day and shift, with the temperature, dew point, clouds, wind, and the chance and amount of rain. Two days have no forecast and are left out.
 
@@ -157,14 +171,36 @@ Not all 46 columns help. To find out which ones do, each column was shuffled in 
 
 ![The most important columns](images/importance.png)
 
-The first 20 columns give the lowest error, so the models only use those:
+Shuffling puts the columns in order, from most to least helpful. Then models were trained with the top 5, 10, 15 columns and so on. The top 20 gave the lowest error, so the models only use those:
 
-| Group | Columns kept |
-|---|---|
-| Route and shift | `route`, `shift` |
-| Calendar | `weekday`, `is_weekend`, `day_of_year`, `days_since_holiday`, `days_to_holiday` |
-| Weather | `temperature_change`, `rain_change`, `rain_chance`, `clouds`, `wind`, `dew_point`, `usual_dew_point` |
-| Recent ridership | `usual`, `weekday_factor`, `busy_7_days_ago`, `same_day_last_week_ratio`, `average_7_days_adjusted_ratio`, `same_day_last_year_ratio` |
+| Column | Meaning | Example |
+|---|---|---|
+| **Route and shift** | | |
+| `route` | Ferry route | RS |
+| `shift` | Morning, midday or evening | midday |
+| **Calendar** | | |
+| `weekday` | Day of the week | Sunday |
+| `is_weekend` | Saturday or Sunday | True |
+| `day_of_year` | From 1 to 366, shows the season | 165 |
+| `days_since_holiday` | Days since the last federal holiday, at most 10 | 10 |
+| `days_to_holiday` | Days until the next federal holiday, at most 10 | 5 |
+| **Weather forecast** | For the hours of the shift | |
+| `temperature_change` | Highest temperature compared with the last 4 same weekdays, in °F | +12.75 |
+| `rain_change` | Chance of rain compared with the last 4 same weekdays, in points | +7.75 |
+| `rain_chance` | Highest chance of rain or snow, in % | 33 |
+| `clouds` | Average clouds, from 0 (clear) to 4 (overcast) | 2.3 |
+| `wind` | Highest wind speed, in knots | 16 |
+| `dew_point` | Average dew point in °F, higher means more humid air | 57 |
+| `usual_dew_point` | Average dew point on the last 4 same weekdays | 50 |
+| **Recent ridership** | For the same route and shift | |
+| `usual` | Average passengers on the last 4 same weekdays | 3,244.5 |
+| `weekday_factor` | How busy this weekday normally is, 1 is an average day | 1.43 |
+| `busy_7_days_ago` | Last week's passengers ÷ what was usual last week | 1.45 |
+| `same_day_last_week_ratio` | Last week's passengers ÷ `usual` | 1.26 |
+| `average_7_days_adjusted_ratio` | Average of the last 7 known days, adjusted for the weekday, ÷ `usual` | 1.17 |
+| `same_day_last_year_ratio` | Same weekday last year, corrected for growth, ÷ `usual` | 0.47 |
+
+The example is the midday shift on the Rockaway-Soundview route (`RS`) on Sunday, June 14, 2026. In the last four rows, 1 means "same as usual" and 1.26 means 26% more passengers.
 
 How the forecast differs from the weather of recent weeks matters most. That is what a simple average of past weeks cannot know.
 
@@ -339,8 +375,23 @@ kind delete cluster --name ferry
 
 ## Project files
 
+```mermaid
+flowchart LR
+    ferry["NYC Open Data<br>ferry passengers"] --> features
+    weather["Iowa State archive<br>weather forecasts"] --> features
+    features["features.py<br>clean data, 20 columns"] --> train["train.py<br>XGBoost + neural network"]
+    train --> model[("model.bin")]
+    model --> predict
+    subgraph container["Docker container, run by Kubernetes"]
+        predict["predict.py<br>FastAPI service"]
+    end
+    predict <--> page["Web page<br>for managers"]
+    predict <--> api["API<br>for other programs"]
+```
+
 | File | What it does |
 |---|---|
+| [data/](data/) | The raw data, with an explanation of every column |
 | [get_data.py](get_data.py) | Downloads the raw data |
 | [notebook.ipynb](notebook.ipynb) | Cleaning, charts, model comparison, tuning and the final test |
 | [features.py](features.py) | Cleans the data and builds the input columns, for training and for new forecasts |
@@ -352,3 +403,4 @@ kind delete cluster --name ferry
 | [Dockerfile](Dockerfile) | Packs the service into a container |
 | [kubernetes/](kubernetes/) | Runs the container in a Kubernetes cluster |
 | [predict_test.py](predict_test.py) | Sends example requests to the web service |
+| [pyproject.toml](pyproject.toml), [uv.lock](uv.lock) | The packages and their exact versions |
