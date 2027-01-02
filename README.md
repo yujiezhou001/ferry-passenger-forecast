@@ -58,7 +58,7 @@ Around noon each day, an operations manager asks for tomorrow's forecast for eve
 | Much quieter than usual | Offer time off, or plan training and maintenance |
 
 The model predicts passengers, not staff.
-z
+
 ## How success is measured
 
 The main score is the mean absolute error: on average, how many passengers the forecast is off by.
@@ -376,15 +376,12 @@ kind delete cluster --name ferry
 ## Project files
 
 ```mermaid
-flowchart LR
+flowchart TB
     ferry["NYC Open Data<br>ferry passengers"] --> features
     weather["Iowa State archive<br>weather forecasts"] --> features
     features["features.py<br>clean data, 20 columns"] --> train["train.py<br>XGBoost + neural network"]
     train --> model[("model.bin")]
-    model --> predict
-    subgraph container["Docker container, run by Kubernetes"]
-        predict["predict.py<br>FastAPI service"]
-    end
+    model --> predict["predict.py<br>FastAPI service, in Docker<br>and Kubernetes"]
     predict <--> page["Web page<br>for managers"]
     predict <--> api["API<br>for other programs"]
 ```
